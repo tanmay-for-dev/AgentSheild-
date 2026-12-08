@@ -8,8 +8,10 @@ from decision_store import authorize_and_record, scan_and_record, inspect_and_re
 from output_guard import EXAMPLE as OUTPUT_EXAMPLE
 from scanner import EXAMPLE as SCAN_EXAMPLE, SOURCES, LIMIT
 from engine import EXAMPLE
+from public_scan import router as public_scan_router
 
 app = FastAPI(title="FlowerRoot", version="0.1.0")
+app.include_router(public_scan_router)
 
 
 @app.get("/health")
