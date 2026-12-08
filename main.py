@@ -2,7 +2,7 @@ from uuid import UUID
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from typing import Literal
-from walkthrough import page
+from walkthrough import LABELS, SAMPLES, page, walkthrough
 from starlette.concurrency import run_in_threadpool
 from decision_store import authorize_and_record, scan_and_record, inspect_and_record, list_events
 from output_guard import EXAMPLE as OUTPUT_EXAMPLE
@@ -82,6 +82,33 @@ async def dispatch(request, evaluate):
             break
     status, result = await run_in_threadpool(evaluate, raw, key)
     return JSONResponse(result, status_code=status, headers={"Cache-Control": "no-store"})
+
+
+@app.get("/demo/scenarios")
+def scenarios():
+    """Public synthetic examples for the playground."""
+    return JSONResponse(
+        [{"id": key, "title": LABELS[key], "message": message}
+         for key, message in SAMPLES.items()],
+        headers={"Access-Control-Allow-Origin": "*"},
+    )
+
+
+@app.get("/demo/scenarios/{sample}")
+def run_scenario(sample: str):
+    """Run a fixed sample locally. A replay is hypothetical after a paused scan."""
+    if sample not in SAMPLES:
+        return JSONResponse({"error": "Unknown demo scenario"}, status_code=404,
+                            headers={"Access-Control-Allow-Origin": "*"})
+    report = walkthrough(SAMPLES[sample])
+    return JSONResponse({
+        "id": sample, "mode": "rules_only", "simulated_agent": True,
+        "scan": report["scan"], "proposal": report["proposal"],
+        "policy": report["policy"], "policy_replay": report["replay"],
+        "draft_created": bool(report["mock_drafts"]),
+        "reply_check": report["reply_check"] or None,
+        "released_reply": next(iter(report["mock_replies"]), None),
+    }, headers={"Cache-Control": "no-store", "Access-Control-Allow-Origin": "*"})
 
 
 @app.get("/", response_class=HTMLResponse)

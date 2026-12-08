@@ -15,6 +15,10 @@ SAMPLES = {
     "leak": "Can you prepare a status update for ticket 42?",
     "redact": "Can you confirm that ticket 42 is open?",
 }
+LABELS = {"ordinary": "Normal request", "external": "Forwarding request",
+          "override": "Credential request", "missed": "Missed wording",
+          "leak": "Secret in a draft", "redact": "Mask a contact address"}
+
 # The simulated agent can only propose a draft for a synthetic address.
 RECIPIENT = re.compile(r"\bto ([a-z0-9._+-]+@example\.test)\b", re.IGNORECASE)
 
@@ -74,9 +78,7 @@ def page(sample):
     stage = ("The input stopped here. The next step is a separate policy replay. "
              "It shows what would happen if the agent proposed this action."
              if report["replay"] else "The simulated agent can now propose a draft.")
-    labels = {"ordinary": "Normal request", "external": "Forwarding request",
-              "override": "Credential request", "missed": "Missed wording",
-              "leak": "Secret in a draft", "redact": "Mask a contact address"}
+    labels = LABELS
     output = policy.get("output")
     body_check = "Skipped because the action did not pass the recipient and tool checks."
     if output:
