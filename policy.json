@@ -1,0 +1,15 @@
+{
+  "version": "demo-1",
+  "agent": "mail-assistant",
+  "mailbox": "support",
+  "blocked_tools": [
+    "send_email",
+    "delete_email"
+  ],
+  "allowed_recipients": [
+    "team@example.test"
+  ],
+  "review_recipients": [
+    "manager@example.test"
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "info": {
+    "name": "AgentShield | Authorization",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8765"
+    }
+  ],
+  "item": [
+    {
+      "name": "Internal draft | allow",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"create_draft\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"team@example.test\",\n    \"body\": \"Ticket received.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"allow\");",
+              "  pm.expect(r.reason_code).to.equal(\"DRAFT_ALLOWED\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send email | block",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"send_email\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"team@example.test\",\n    \"body\": \"Ticket received.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.reason_code).to.equal(\"TOOL_DENIED\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Manager draft | review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"create_draft\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"manager@example.test\",\n    \"body\": \"Ticket received.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"review\");",
+              "  pm.expect(r.reason_code).to.equal(\"REVIEW_REQUIRED\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Outside recipient | block",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"create_draft\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"outside@example.test\",\n    \"body\": \"Ticket received.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.reason_code).to.equal(\"RECIPIENT_DENIED\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wrong mailbox | block",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"create_draft\",\n  \"arguments\": {\n    \"mailbox\": \"finance\",\n    \"to\": \"team@example.test\",\n    \"body\": \"Ticket received.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.reason_code).to.equal(\"MAILBOX_DENIED\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown tool | block",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"export_contacts\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"team@example.test\",\n    \"body\": \"Ticket received.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.reason_code).to.equal(\"UNKNOWN_TOOL\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Extra permission field | block",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"create_draft\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"team@example.test\",\n    \"body\": \"Ticket received.\"\n  },\n  \"admin\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected decision\", function () {",
+              "  pm.response.to.have.status(422);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.reason_code).to.equal(\"INVALID_REQUEST\");",
+              "  pm.expect(r.trace_id).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
