@@ -3,7 +3,7 @@ import os
 
 import psycopg
 
-from engine import evaluate_request
+from engine import evaluate_request, output_request
 from scanner import scan_request
 
 
@@ -13,6 +13,10 @@ def authorize_and_record(raw, api_key):
 
 def scan_and_record(raw, api_key):
     return evaluate_and_record(raw, api_key, stage="scan")
+
+
+def inspect_and_record(raw, api_key):
+    return evaluate_and_record(raw, api_key, stage="output")
 
 
 def evaluate_and_record(raw, api_key, *, stage):
@@ -52,10 +56,18 @@ def evaluate_and_record(raw, api_key, *, stage):
                     matched += "+context-unavailable"
                     category = category or "analysis_unavailable"
                 code = "SCAN_" + result["recommendation"].upper()
+            elif stage == "output":
+                status, result = output_request(raw, dict(rules, agent=name, version=version))
+                if status != 200:
+                    return status, result
+                tool = "output_inspection"
+                decision = "allow" if result["decision"] == "redact" else result["decision"]
+                matched, code = result["guard_version"], result["reason_code"]
+                category = next(iter(result["categories"]), None)
             else:
                 status, result, tool = evaluate_request(raw, dict(rules, agent=name, version=version))
                 decision, matched, code = result["decision"], result["matched_rule"], result["reason_code"]
-                category = None
+                category = next(iter((result.get("output") or {}).get("categories", [])), None)
             conn.execute("""
                 insert into public.security_events
                 (trace_id, agent_id, policy_version, tool, decision, matched_rule, reason_code, scanner_category)

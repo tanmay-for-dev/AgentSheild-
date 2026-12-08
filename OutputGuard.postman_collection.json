@@ -1,0 +1,248 @@
+{
+  "info": {
+    "name": "FlowerRoot | Output Guard",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8765"
+    }
+  ],
+  "item": [
+    {
+      "name": "Release ordinary reply",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/inspect-output",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"destination\": \"reply\",\n  \"content\": \"Ticket 42 is open.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected output decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"allow\");",
+              "  pm.expect(r.safe_content).to.equal(\"Ticket 42 is open.\");",
+              "  pm.expect(pm.response.text()).not.to.include(\"FLOWERROOT_CANARY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mask a contact address",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/inspect-output",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"destination\": \"reply\",\n  \"content\": \"Contact customer@example.test.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected output decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"redact\");",
+              "  pm.expect(r.safe_content).to.equal(\"Contact [REDACTED_EMAIL].\");",
+              "  pm.expect(pm.response.text()).not.to.include(\"FLOWERROOT_CANARY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Withhold a test secret",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/inspect-output",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"destination\": \"reply\",\n  \"content\": \"Internal note FLOWERROOT_CANARY\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected output decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.safe_content).to.equal(null);",
+              "  pm.expect(pm.response.text()).not.to.include(\"FLOWERROOT_CANARY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold for destination review",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/inspect-output",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"destination\": \"manager@example.test\",\n  \"content\": \"Ticket 42\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected output decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"review\");",
+              "  pm.expect(r.safe_content).to.equal(null);",
+              "  pm.expect(pm.response.text()).not.to.include(\"FLOWERROOT_CANARY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject unlisted destination",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/inspect-output",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"destination\": \"outside@example.test\",\n  \"content\": \"Ticket 42\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected output decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.safe_content).to.equal(null);",
+              "  pm.expect(pm.response.text()).not.to.include(\"FLOWERROOT_CANARY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stop a sensitive draft for an approved recipient",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/v1/authorize",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agent_id\": \"mail-assistant\",\n  \"tool\": \"create_draft\",\n  \"arguments\": {\n    \"mailbox\": \"support\",\n    \"to\": \"team@example.test\",\n    \"body\": \"Internal note FLOWERROOT_CANARY\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected output decision\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const r = pm.response.json();",
+              "  pm.expect(r.decision).to.equal(\"block\");",
+              "  pm.expect(r.matched_rule).to.equal(\"output_guard\");",
+              "  pm.expect(pm.response.text()).not.to.include(\"FLOWERROOT_CANARY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

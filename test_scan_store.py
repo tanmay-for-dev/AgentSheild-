@@ -46,6 +46,36 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.scan(agent_id="other")[0], 403)
         self.assertEqual(self.conn.execute.call_count, 1)
 
+    def test_output_log_excludes_body_and_recipient(self):
+        for text, code, decision in [("FLOWERROOT_CANARY", "SENSITIVE_OUTPUT", "block"),
+                                     ("person@example.test", "EMAIL_REDACTED", "allow")]:
+            raw = json.dumps(dict(agent_id="mail-assistant", destination="team@example.test", content=text)).encode()
+            status, result = self.store.inspect_and_record(raw, "test-key")
+            self.assertEqual(status, 200)
+            values = self.conn.execute.call_args.args[1]
+            self.assertEqual(values[:5], (result["trace_id"], "id", "demo-1", "output_inspection", decision))
+            self.assertEqual(values[6], code)
+            self.assertNotIn(text, str(values))
+            self.assertNotIn("team@example.test", str(values))
+
+    def test_output_commit_failure_withholds_content(self):
+        self.db.connect.return_value.__exit__.side_effect = RuntimeError("failed commit")
+        raw = b'{"agent_id":"mail-assistant","destination":"reply","content":"hello"}'
+        status, result = self.store.inspect_and_record(raw, "test-key")
+        self.assertEqual(status, 503)
+        self.assertNotIn("safe_content", result)
+
+    def test_authenticated_draft_uses_active_markers(self):
+        rules = dict(POLICY, protected_markers=["restricted-ticket"])
+        self.conn.execute.return_value.fetchone.return_value = ("id", "mail-assistant", "demo-2", rules)
+        from engine import EXAMPLE as action
+        raw = json.dumps(dict(action, arguments=dict(action["arguments"], body="restricted-ticket"))).encode()
+        status, result = self.store.authorize_and_record(raw, "test-key")
+        self.assertEqual((status, result["decision"]), (200, "block"))
+        values = self.conn.execute.call_args.args[1]
+        self.assertEqual(values[-1], "protected_marker")
+        self.assertNotIn("restricted-ticket", str(values))
+
     def test_context_failure_is_audited_as_review(self):
         with patch.dict(os.environ, FLOWERROOT_ANALYZER="gemini", GEMINI_API_KEY=""):
             status, result = self.scan(content="A normal request")

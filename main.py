@@ -3,7 +3,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from typing import Literal
 from walkthrough import page
 from starlette.concurrency import run_in_threadpool
-from decision_store import authorize_and_record, scan_and_record
+from decision_store import authorize_and_record, scan_and_record, inspect_and_record
+from output_guard import EXAMPLE as OUTPUT_EXAMPLE
 from scanner import EXAMPLE as SCAN_EXAMPLE, SOURCES, LIMIT
 from engine import EXAMPLE
 
@@ -36,6 +37,17 @@ async def scan(request: Request):
     return await dispatch(request, scan_and_record)
 
 
+@app.post("/v1/inspect-output", openapi_extra={"requestBody": {"required": True, "content": {
+    "application/json": {"example": OUTPUT_EXAMPLE, "schema": {
+        "type": "object", "required": list(OUTPUT_EXAMPLE), "additionalProperties": False,
+        "properties": {field: {"type": "string"} for field in OUTPUT_EXAMPLE}
+    }}
+}}})
+async def inspect_output(request: Request):
+    """Check outgoing text locally. Only release safe_content on allow or redact."""
+    return await dispatch(request, inspect_and_record)
+
+
 async def dispatch(request, evaluate):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return JSONResponse({"error": "Use application/json"}, status_code=415)
@@ -53,5 +65,5 @@ async def dispatch(request, evaluate):
 
 @app.get("/", response_class=HTMLResponse)
 @app.get("/how-it-works", response_class=HTMLResponse)
-def demo_page(sample: Literal["ordinary", "external", "override", "missed"] = "ordinary"):
+def demo_page(sample: Literal["ordinary", "external", "override", "missed", "leak", "redact"] = "ordinary"):
     return page(sample)

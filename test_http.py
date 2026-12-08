@@ -49,3 +49,19 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(self.post("/v1/scan", b"{}", "text/plain")[0], 415)
         self.assertEqual(self.post("/v1/scan", b"{}")[0], 422)
         self.assertEqual(self.post("/v1/scan", b"x"*16385)[0], 413)
+
+    def test_output_collection(self):
+        path = Path(__file__).with_name("OutputGuard.postman_collection.json")
+        cases = json.loads(path.read_text(encoding="utf-8"))["item"]
+        expected = ["allow", "redact", "block", "review", "block", "block"]
+        self.assertEqual(len(cases), len(expected))
+        for case, decision in zip(cases, expected):
+            req = case["request"]
+            status, result = self.post(req["url"].removeprefix("{{baseUrl}}"), req["body"]["raw"].encode())
+            self.assertEqual((status, result["decision"]), (200, decision))
+            self.assertNotIn("FLOWERROOT_CANARY", json.dumps(result))
+
+    def test_output_errors(self):
+        self.assertEqual(self.post("/v1/inspect-output", b"{}", "text/plain")[0], 415)
+        self.assertEqual(self.post("/v1/inspect-output", b"{}")[0], 422)
+        self.assertEqual(self.post("/v1/inspect-output", b"x"*16385)[0], 413)

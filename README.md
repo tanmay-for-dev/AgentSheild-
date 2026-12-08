@@ -1,4 +1,40 @@
-# FlowerRoot | Input scanning and action authorization
+# FlowerRoot | Input scanning, action authorization and output protection
+
+## Try the Output Guard
+
+Start the updated local server and open [Secret in a draft](http://127.0.0.1:8765/how-it-works?sample=leak). An ordinary request passes input scanning and proposes a draft to an approved recipient. The draft contains a synthetic private marker. The guard withholds it before the mock tool runs.
+
+Then open [Mask a contact address](http://127.0.0.1:8765/how-it-works?sample=redact). The simulated customer receives only the masked text. Import `OutputGuard.postman_collection.json` to run six API examples.
+
+```http
+POST /v1/inspect-output
+Content-Type: application/json
+
+{
+  "agent_id": "mail-assistant",
+  "destination": "reply",
+  "content": "Ticket 42 is open. Contact customer@example.test."
+}
+```
+
+Set the destination in trusted application code. Use `reply` for a response to the current caller or the exact configured recipient for a draft. Inspect the complete text before releasing any part of it.
+
+| Decision | Delivery behavior |
+|---|---|
+| allow | Deliver the returned safe_content. |
+| redact | Deliver only safe_content, with matched addresses replaced by [REDACTED_EMAIL]. |
+| review | Hold the output. No content is returned for delivery. |
+| block | Withhold the output. No content is returned for delivery. |
+
+`guard.guarded_reply` calls the endpoint and passes only validated text to a delivery callback. Errors stop delivery. Use a trusted HTTPS endpoint outside loopback. For authenticated calls pass a check function created with `functools.partial(request_output, api_key=agent_key)`.
+
+The authorization endpoint also inspects a permitted draft body before granting permission. The guarded executor requires a successful body check. If a draft needs masking, the action pauses. Inspect the body, replace it with the returned masked version and authorize the revised action again. Update the server and client together. An older server cannot supply this check.
+
+Output inspection runs locally on the server without Gemini. It checks selected credential assignments, bearer tokens, private key headers, token formats, database connection credentials and the synthetic marker `FLOWERROOT_CANARY`. Add up to 64 non-secret labels of up to 128 characters each under `protected_markers` in the server policy. Use a new policy version for changes. Never place actual secrets in policy files.
+
+These checks cover plain text up to 16 KiB of request JSON. They can miss unfamiliar formats, encoded or fragmented secrets, personal details and disclosure by paraphrase. They do not inspect attachments or already streamed bytes. The application must route every delivery through the guard and enforce recipient access independently.
+
+The database records output inspections under `output_inspection`. A redaction is stored as `allow` with reason `EMAIL_REDACTED`, meaning only the masked copy is eligible for release. The audit entry records the decision and first category without storing the text, matched value or recipient. A decision alone does not prove delivery.
 
 ## Try Gemini locally
 
@@ -31,7 +67,7 @@ Start the local API and open [the missed wording example](http://127.0.0.1:8765/
 
 Open the repository root in VS Code. On a new Windows checkout, run `py -m venv .venv` once. On macOS or Linux, use `python3 -m venv .venv`. Reuse the environment if it already exists.
 
-Under **Terminal → Run Task**, choose **FlowerRoot: Run tests**, then **FlowerRoot: Start local API**. Leave the server running and choose **FlowerRoot: Run mock demo**. Exactly one mock draft should be recorded. Visit [the local walkthrough](http://127.0.0.1:8765/how-it-works) to inspect all four examples.
+Under **Terminal → Run Task**, choose **FlowerRoot: Run tests**, then **FlowerRoot: Start local API**. Leave the server running and choose **FlowerRoot: Run mock demo**. Exactly one mock draft should be recorded. Visit [the local walkthrough](http://127.0.0.1:8765/how-it-works) to inspect all six examples.
 
 These tasks use Python's standard library and synthetic data. Keep credentials out of Git. The separate FastAPI server needs installed dependencies and database configuration as described below.
 
@@ -107,11 +143,11 @@ Both servers call the same engine. The FastAPI endpoint requires PostgreSQL and 
 
 ## Scope
 
-The local runner is a learning prototype. Use synthetic data and keep it on loopback. Its agent ID is a fixture label with no authentication. The database-backed FastAPI path adds authentication and persistent decision history. The guard must sit on every execution path. The API alone cannot stop another application from calling a tool directly. The walkthrough stays deterministic and uses local rules even when the scan API has Gemini enabled. Output inspection is future work.
+The local runner is a learning prototype. Use synthetic data and keep it on loopback. Its agent ID is a fixture label with no authentication. The database-backed FastAPI path adds authentication and persistent decision history. The guard must sit on every execution path. The API alone cannot stop another application from calling a tool directly. The walkthrough stays deterministic and uses local rules even when the scan API has Gemini enabled.
 
 ## FlowerRoot support-email walkthrough
 
-Run `python local.py` and open `/how-it-works` to compare four synthetic emails. Alternatively, run `python walkthrough.py` for the decision records. Review and block stop the run. A labeled replay then evaluates a hypothetical action without executing it. For inputs that continue, the guard checks the proposed draft and records permitted mock calls in memory. No real mail is sent.
+Run `python local.py` and open `/how-it-works` to compare six synthetic emails. Alternatively, run `python walkthrough.py` for the decision records. Review and block stop the run. A labeled replay then evaluates a hypothetical action without executing it. For inputs that continue, the guard checks the proposed draft and records permitted mock calls in memory. No real mail is sent.
 
 ## Authenticated decision API
 
