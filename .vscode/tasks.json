@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "AgentShield: Start local API",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
+      "args": ["local.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "AgentShield: Run tests",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
+      "args": ["-m", "unittest", "-v"],
+      "group": {"kind": "test", "isDefault": true},
+      "problemMatcher": []
+    },
+    {
+      "label": "AgentShield: Run mock demo",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
+      "args": ["demo.py"],
+      "problemMatcher": []
+    }
+  ]
+}

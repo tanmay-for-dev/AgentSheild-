@@ -1,5 +1,15 @@
 # AgentShield | First working checkpoint
 
+## Develop in VS Code
+
+Open the repository root in VS Code. On a new Windows checkout, run `py -m venv .venv` once. On macOS or Linux, use `python3 -m venv .venv`. Reuse the environment if it already exists.
+
+Under **Terminal → Run Task**, choose **AgentShield: Run tests**, then **AgentShield: Start local API**. Leave the server running and choose **AgentShield: Run mock demo**. Exactly one mock draft should be recorded. Visit [the local walkthrough](http://127.0.0.1:8765/how-it-works) to inspect both examples.
+
+These tasks use Python's standard library and synthetic data. Keep credentials out of Git. The separate FastAPI server needs installed dependencies and database configuration as described below.
+
+## Run manually
+
 Run these commands in PowerShell from the extracted AgentShield folder with Python 3.10 or later. If your launcher is named python, substitute python for py.
 
 ```powershell
@@ -37,7 +47,7 @@ Both servers call the same engine. The FastAPI endpoint requires PostgreSQL and 
 
 ## Scope
 
-Local learning prototype only. Use synthetic data and keep it on loopback. The agent ID is a fixture label with no authentication. Decisions cover the draft fields shown here. The guard must sit on every execution path. The API alone cannot stop another application from calling a tool directly. The walkthrough uses a narrow phrase scanner. Persistent logging, Gemini integration and output inspection are future work.
+The local runner is a learning prototype. Use synthetic data and keep it on loopback. Its agent ID is a fixture label with no authentication. The database-backed FastAPI path adds authentication and persistent decision history. The guard must sit on every execution path. The API alone cannot stop another application from calling a tool directly. The walkthrough uses a narrow phrase scanner. Gemini integration and output inspection are future work.
 
 ## ShieldFlow support-email walkthrough
 
