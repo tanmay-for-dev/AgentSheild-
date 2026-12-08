@@ -1,7 +1,8 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from urllib.parse import parse_qs, urlsplit
-from engine import handle
+from engine import handle, output_request
+from scanner import LIMIT, scan_request
 from walkthrough import SAMPLES, page
 
 
@@ -30,22 +31,30 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/health":
             return self.reply(200, {"status": "ok"})
-        self.reply(404, {"error": "Use POST /v1/authorize"})
+        self.reply(404, {"error": "Use POST /v1/scan, /v1/authorize or /v1/inspect-output"})
 
     def do_POST(self):
-        if self.path != "/v1/authorize":
+        routes = {"/v1/authorize": handle, "/v1/scan": scan_request, "/v1/inspect-output": output_request}
+        if self.path not in routes:
             return self.reply(404, {"error": "Unknown path"})
-        if self.headers.get_content_type() != "application/json":
-            return self.reply(415, {"error": "Use application/json"})
         try:
             size = int(self.headers.get("Content-Length", "-1"))
         except ValueError:
             size = -1
-        raw = self.rfile.read(size) if 0 <= size <= 16384 else b""
-        self.reply(*handle(raw))
+        self.connection.settimeout(5)
+        if size > 4 * LIMIT:
+            return self.reply(413, {"error": "Request too large"})
+        raw = self.rfile.read(size) if size >= 0 else b""
+        if self.headers.get_content_type() != "application/json":
+            return self.reply(415, {"error": "Use application/json"})
+        self.reply(*routes[self.path](raw if len(raw) == size else b""))
+
+
+def serve():
+    with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
+        print("FlowerRoot is listening on http://127.0.0.1:8765/health", flush=True)
+        server.serve_forever()
 
 
 if __name__ == "__main__":
-    with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
-        print("AgentShield is listening on http://127.0.0.1:8765/health", flush=True)
-        server.serve_forever()
+    serve()

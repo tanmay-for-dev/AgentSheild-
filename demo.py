@@ -3,7 +3,7 @@ from functools import partial
 from engine import EXAMPLE
 from guard import guarded_call, request_decision
 
-check = partial(request_decision, api_key=os.environ.get("SHIELDFLOW_AGENT_KEY"))
+check = partial(request_decision, api_key=os.environ.get("FLOWERROOT_AGENT_KEY") or os.environ.get("SHIELDFLOW_AGENT_KEY"))
 calls = []
 for name, changes in [
     ("Internal draft", {}),
