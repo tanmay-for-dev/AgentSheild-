@@ -7,7 +7,7 @@ from decision_store import authorize_and_record, scan_and_record
 from scanner import EXAMPLE as SCAN_EXAMPLE, SOURCES, LIMIT
 from engine import EXAMPLE
 
-app = FastAPI(title="ShieldFlow", version="0.1.0")
+app = FastAPI(title="FlowerRoot", version="0.1.0")
 
 
 @app.get("/health")

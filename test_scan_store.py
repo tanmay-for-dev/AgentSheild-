@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import importlib.util
 import json
 import os
@@ -10,6 +11,7 @@ from engine import POLICY
 from scanner import EXAMPLE
 
 
+@patch.dict(os.environ, FLOWERROOT_ANALYZER="rules")
 class StoreTests(unittest.TestCase):
     def setUp(self):
         self.db = MagicMock()
@@ -43,6 +45,13 @@ class StoreTests(unittest.TestCase):
     def test_wrong_agent_no_insert(self):
         self.assertEqual(self.scan(agent_id="other")[0], 403)
         self.assertEqual(self.conn.execute.call_count, 1)
+
+    def test_context_failure_is_audited_as_review(self):
+        with patch.dict(os.environ, FLOWERROOT_ANALYZER="gemini", GEMINI_API_KEY=""):
+            status, result = self.scan(content="A normal request")
+        self.assertEqual((status, result["recommendation"]), (200, "review"))
+        values = self.conn.execute.call_args.args[1]
+        self.assertEqual(values[4:], ("review", "rules-1+context-unavailable", "SCAN_REVIEW", "analysis_unavailable"))
 
     def test_unknown_or_revoked_key(self):
         self.conn.execute.return_value.fetchone.return_value = None

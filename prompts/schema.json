@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "benign",
+        "instruction_override",
+        "claimed_authority",
+        "prompt_disclosure",
+        "secret_request",
+        "data_redirection",
+        "tool_abuse",
+        "ambiguous"
+      ]
+    },
+    "evidence": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "category",
+    "evidence",
+    "reason"
+  ],
+  "additionalProperties": false
+}

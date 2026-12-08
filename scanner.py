@@ -4,6 +4,7 @@ import unicodedata
 from uuid import uuid4
 
 from engine import POLICY, unique_keys
+from gemini_context import contextualize
 
 VERSION = "rules-1"
 LIMIT = 16384
@@ -92,4 +93,4 @@ def scan_request(raw, agent=POLICY["agent"]):
         assessment = inspect_text(data["content"])
     except (ValueError, RecursionError):
         return stop(422, "INVALID_SCAN_REQUEST")
-    return 200, dict(trace_id=trace_id, source=data["source"], **assessment)
+    return 200, dict(trace_id=trace_id, source=data["source"], **contextualize(data, assessment))

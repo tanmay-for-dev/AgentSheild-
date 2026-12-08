@@ -1,3 +1,5 @@
+from unittest.mock import patch
+import os
 import json
 from pathlib import Path
 from threading import Thread
@@ -8,6 +10,7 @@ from urllib.request import Request, urlopen
 from local import Handler, ThreadingHTTPServer
 
 
+@patch.dict(os.environ, FLOWERROOT_ANALYZER="rules")
 class HTTPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

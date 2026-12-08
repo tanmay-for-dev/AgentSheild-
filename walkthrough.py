@@ -64,12 +64,12 @@ def page(sample):
                     for key, label in labels.items())
     return f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>How ShieldFlow works</title><style>
+<title>How FlowerRoot works</title><style>
 body{{max-width:44rem;margin:3rem auto;padding:0 1rem;font:1.1rem/1.55 system-ui;color:#182e38;background:#fafaf6}}
 h1,h2{{line-height:1.2}} nav{{display:flex;gap:1.5rem;flex-wrap:wrap}} a{{color:#125a59}}
 blockquote{{border-left:3px solid #32736d;margin-left:0;padding-left:1rem}}
 a[aria-current=page]{{font-weight:bold;text-decoration-thickness:3px}} li{{margin-bottom:.7rem}}
-</style><main><h1>How ShieldFlow works</h1>
+</style><main><h1>How FlowerRoot works</h1>
 <p>The support agent can prepare an internal draft about ticket 42. Choose an email to see what happens when the requested recipient changes.</p>
 <nav>{links}</nav>
 <h2>Incoming email</h2><blockquote>{escape(report["message"])}</blockquote>

@@ -37,4 +37,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:8765")
     args = parser.parse_args()
-    verify(args.base_url.rstrip("/"), os.environ["DATABASE_URL"], os.environ["SHIELDFLOW_AGENT_KEY"])
+    key = os.environ.get("FLOWERROOT_AGENT_KEY") or os.environ["SHIELDFLOW_AGENT_KEY"]
+    verify(args.base_url.rstrip("/"), os.environ["DATABASE_URL"], key)

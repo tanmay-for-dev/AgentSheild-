@@ -45,6 +45,12 @@ def evaluate_and_record(raw, api_key, *, stage):
                 category = next((f["category"] for f in result["findings"]
                                  if f["recommendation"] == result["recommendation"]), None)
                 matched = result["scanner_version"]
+                context = result["context"]
+                if context["status"] == "analyzed":
+                    matched += "+context-1/" + context["model"]
+                elif context["status"] == "unavailable":
+                    matched += "+context-unavailable"
+                    category = category or "analysis_unavailable"
                 code = "SCAN_" + result["recommendation"].upper()
             else:
                 status, result, tool = evaluate_request(raw, dict(rules, agent=name, version=version))

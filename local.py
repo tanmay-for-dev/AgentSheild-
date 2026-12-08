@@ -49,7 +49,11 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(*evaluate(raw))
 
 
-if __name__ == "__main__":
+def serve():
     with ThreadingHTTPServer(("127.0.0.1", 8765), Handler) as server:
-        print("AgentShield is listening on http://127.0.0.1:8765/health", flush=True)
+        print("FlowerRoot is listening on http://127.0.0.1:8765/health", flush=True)
         server.serve_forever()
+
+
+if __name__ == "__main__":
+    serve()

@@ -2,7 +2,15 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "AgentShield: Start local API",
+      "label": "FlowerRoot: Start with Gemini",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
+      "args": ["flowerroot.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "FlowerRoot: Start local API",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/python",
       "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
@@ -10,7 +18,7 @@
       "problemMatcher": []
     },
     {
-      "label": "AgentShield: Run tests",
+      "label": "FlowerRoot: Run tests",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/python",
       "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
@@ -19,7 +27,7 @@
       "problemMatcher": []
     },
     {
-      "label": "AgentShield: Run mock demo",
+      "label": "FlowerRoot: Run mock demo",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/python",
       "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
