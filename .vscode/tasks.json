@@ -2,6 +2,14 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "FlowerRoot: Verify Supabase",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/python",
+      "windows": {"command": "${workspaceFolder}\\.venv\\Scripts\\python.exe"},
+      "args": ["check_supabase.py"],
+      "problemMatcher": []
+    },
+    {
       "label": "FlowerRoot: Start with Gemini",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/python",

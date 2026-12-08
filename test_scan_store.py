@@ -1,4 +1,5 @@
-from unittest.mock import patch
+from datetime import datetime, timezone
+from uuid import uuid4
 import importlib.util
 import json
 import os
@@ -93,3 +94,41 @@ class StoreTests(unittest.TestCase):
         status, result = self.scan()
         self.assertEqual(status, 503)
         self.assertNotIn("recommendation", result)
+
+    def test_history_rejects_revoked_key_before_read(self):
+        self.conn.execute.return_value.fetchone.return_value = None
+        self.assertEqual(self.store.list_events("revoked")[0], 401)
+        self.assertEqual(self.conn.execute.call_count, 1)
+
+    def test_history_uses_agent_and_cursor(self):
+        self.conn.execute.return_value.fetchone.return_value = ("id", "mail-assistant")
+        now = datetime.now(timezone.utc)
+        trace = uuid4()
+        row = (trace, now, "demo-1", "output_inspection", "allow", "output-1", "EMAIL_REDACTED", "email")
+        self.conn.execute.return_value.fetchall.return_value = [row, row]
+        status, reply = self.store.list_events("key", stage="output", limit=1)
+        self.assertEqual(status, 200)
+        self.assertEqual(len(reply["events"]), 1)
+        event = reply["events"][0]
+        self.assertEqual((event["stage"], event["decision"], event["outcome"]), ("output", "allow", "redact"))
+        self.conn.execute.return_value.fetchall.return_value = []
+        status, next_page = self.store.list_events("key", stage="output", limit=1, cursor=reply["next_cursor"])
+        self.assertEqual(status, 200)
+        self.assertIsNone(next_page["next_cursor"])
+        params = self.conn.execute.call_args.args[1]
+        self.assertEqual(params[0], "id")
+        self.assertEqual(params[7:10], (now, now, trace))
+        self.assertEqual(params[-1], 2)
+
+    def test_invalid_cursor_rejected(self):
+        self.assertEqual(self.store.list_events("key", cursor="bad")[0], 422)
+        self.db.connect.assert_not_called()
+
+    def test_history_distinguishes_action_review_from_output_redaction(self):
+        row = (uuid4(), datetime.now(timezone.utc), "demo-1", "create_draft", "review",
+               "output_guard", "EMAIL_REDACTED", "email")
+        self.assertEqual(self.store.event_record(row)["outcome"], "review")
+
+    def test_history_store_failure(self):
+        self.db.connect.side_effect = RuntimeError("private error details")
+        self.assertEqual(self.store.list_events("key"), (503, {"error": "Decision store unavailable"}))

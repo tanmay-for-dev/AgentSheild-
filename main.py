@@ -1,9 +1,10 @@
-from fastapi import FastAPI, Request
+from uuid import UUID
+from fastapi import FastAPI, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from typing import Literal
 from walkthrough import page
 from starlette.concurrency import run_in_threadpool
-from decision_store import authorize_and_record, scan_and_record, inspect_and_record
+from decision_store import authorize_and_record, scan_and_record, inspect_and_record, list_events
 from output_guard import EXAMPLE as OUTPUT_EXAMPLE
 from scanner import EXAMPLE as SCAN_EXAMPLE, SOURCES, LIMIT
 from engine import EXAMPLE
@@ -48,11 +49,31 @@ async def inspect_output(request: Request):
     return await dispatch(request, inspect_and_record)
 
 
+def bearer_key(request):
+    scheme, _, key = request.headers.get("authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not key or len(key) > 512 or any(c.isspace() for c in key):
+        return None
+    return key
+
+
+@app.get("/v1/events")
+async def events(request: Request, trace_id: UUID | None = None,
+                 stage: Literal["scan", "authorize", "output"] | None = None,
+                 decision: Literal["allow", "review", "block"] | None = None,
+                 limit: int = Query(25, ge=1, le=100), cursor: str | None = Query(None, max_length=100)):
+    """Read the authenticated agent's decision history, newest first."""
+    key = bearer_key(request)
+    if not key:
+        return JSONResponse({"error": "Agent bearer key required"}, status_code=401)
+    status, result = await run_in_threadpool(list_events, key, trace_id, stage, decision, limit, cursor)
+    return JSONResponse(result, status_code=status, headers={"Cache-Control": "no-store"})
+
+
 async def dispatch(request, evaluate):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return JSONResponse({"error": "Use application/json"}, status_code=415)
-    scheme, _, key = request.headers.get("authorization", "").partition(" ")
-    if scheme.lower() != "bearer" or not key or len(key) > 512 or any(c.isspace() for c in key):
+    key = bearer_key(request)
+    if not key:
         return JSONResponse({"error": "Agent bearer key required"}, status_code=401)
     raw = bytearray()
     async for chunk in request.stream():

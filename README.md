@@ -1,5 +1,9 @@
 # FlowerRoot | Input scanning, action authorization and output protection
 
+## Verify Supabase and inspect agent history
+
+The database-backed FastAPI service now exposes `GET /v1/events`. Follow [the database check](docs/supabase.md) to verify five decisions across all three protection layers. The local demonstration server remains database-free.
+
 ## Try the Output Guard
 
 Start the updated local server and open [Secret in a draft](http://127.0.0.1:8765/how-it-works?sample=leak). An ordinary request passes input scanning and proposes a draft to an approved recipient. The draft contains a synthetic private marker. The guard withholds it before the mock tool runs.
