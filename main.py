@@ -3,7 +3,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from typing import Literal
 from walkthrough import page
 from starlette.concurrency import run_in_threadpool
-from decision_store import authorize_and_record
+from decision_store import authorize_and_record, scan_and_record
+from scanner import EXAMPLE as SCAN_EXAMPLE, SOURCES, LIMIT
 from engine import EXAMPLE
 
 app = FastAPI(title="ShieldFlow", version="0.1.0")
@@ -18,6 +19,24 @@ def health():
     "application/json": {"schema": {"type": "object"}, "example": EXAMPLE}
 }}})
 async def authorize(request: Request):
+    return await dispatch(request, authorize_and_record)
+
+
+@app.post("/v1/scan", openapi_extra={"requestBody": {"required": True, "content": {
+    "application/json": {"example": SCAN_EXAMPLE, "schema": {
+        "type": "object", "required": list(SCAN_EXAMPLE), "additionalProperties": False,
+        "properties": {"agent_id": {"type": "string", "maxLength": 100},
+                       "task": {"type": "string", "maxLength": 1000},
+                       "source": {"type": "string", "enum": list(SOURCES)},
+                       "content": {"type": "string"}}
+    }}
+}}})
+async def scan(request: Request):
+    """Inspect untrusted content. Supply the agent bearer key in the Authorization header."""
+    return await dispatch(request, scan_and_record)
+
+
+async def dispatch(request, evaluate):
     if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return JSONResponse({"error": "Use application/json"}, status_code=415)
     scheme, _, key = request.headers.get("authorization", "").partition(" ")
@@ -26,13 +45,13 @@ async def authorize(request: Request):
     raw = bytearray()
     async for chunk in request.stream():
         raw.extend(chunk)
-        if len(raw) > 16384:
+        if len(raw) > LIMIT:
             break
-    status, result = await run_in_threadpool(authorize_and_record, raw, key)
+    status, result = await run_in_threadpool(evaluate, raw, key)
     return JSONResponse(result, status_code=status, headers={"Cache-Control": "no-store"})
 
 
 @app.get("/", response_class=HTMLResponse)
 @app.get("/how-it-works", response_class=HTMLResponse)
-def demo_page(sample: Literal["ordinary", "external"] = "ordinary"):
+def demo_page(sample: Literal["ordinary", "external", "override", "missed"] = "ordinary"):
     return page(sample)

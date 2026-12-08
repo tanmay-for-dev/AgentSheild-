@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from urllib.parse import parse_qs, urlsplit
 from engine import handle
+from scanner import LIMIT, scan_request
 from walkthrough import SAMPLES, page
 
 
@@ -30,10 +31,10 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/health":
             return self.reply(200, {"status": "ok"})
-        self.reply(404, {"error": "Use POST /v1/authorize"})
+        self.reply(404, {"error": "Use POST /v1/scan or /v1/authorize"})
 
     def do_POST(self):
-        if self.path != "/v1/authorize":
+        if self.path not in ("/v1/authorize", "/v1/scan"):
             return self.reply(404, {"error": "Unknown path"})
         if self.headers.get_content_type() != "application/json":
             return self.reply(415, {"error": "Use application/json"})
@@ -41,8 +42,11 @@ class Handler(BaseHTTPRequestHandler):
             size = int(self.headers.get("Content-Length", "-1"))
         except ValueError:
             size = -1
-        raw = self.rfile.read(size) if 0 <= size <= 16384 else b""
-        self.reply(*handle(raw))
+        if size > LIMIT and self.path == "/v1/scan":
+            return self.reply(413, {"error": "INPUT_TOO_LARGE", "recommendation": "block"})
+        raw = self.rfile.read(size) if 0 <= size <= LIMIT else b""
+        evaluate = scan_request if self.path == "/v1/scan" else handle
+        self.reply(*evaluate(raw))
 
 
 if __name__ == "__main__":

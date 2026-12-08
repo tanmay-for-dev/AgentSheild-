@@ -4,9 +4,18 @@ import os
 import psycopg
 
 from engine import evaluate_request
+from scanner import scan_request
 
 
 def authorize_and_record(raw, api_key):
+    return evaluate_and_record(raw, api_key, stage="authorize")
+
+
+def scan_and_record(raw, api_key):
+    return evaluate_and_record(raw, api_key, stage="scan")
+
+
+def evaluate_and_record(raw, api_key, *, stage):
     dsn = os.environ.get("DATABASE_URL")
     if not dsn:
         return 503, {"error": "Decision store unavailable"}
@@ -27,13 +36,25 @@ def authorize_and_record(raw, api_key):
                            or not all(isinstance(v, str) for v in rules[field])
                            for field in ("blocked_tools", "allowed_recipients", "review_recipients"))):
                 return 503, {"error": "Active policy unavailable"}
-            status, result, tool = evaluate_request(raw, dict(rules, agent=name, version=version))
+            if stage == "scan":
+                status, result = scan_request(raw, name)
+                if status != 200:
+                    return status, result
+                tool = "input_scan"
+                decision = {"continue": "allow", "review": "review", "block": "block"}[result["recommendation"]]
+                category = next((f["category"] for f in result["findings"]
+                                 if f["recommendation"] == result["recommendation"]), None)
+                matched = result["scanner_version"]
+                code = "SCAN_" + result["recommendation"].upper()
+            else:
+                status, result, tool = evaluate_request(raw, dict(rules, agent=name, version=version))
+                decision, matched, code = result["decision"], result["matched_rule"], result["reason_code"]
+                category = None
             conn.execute("""
                 insert into public.security_events
-                (trace_id, agent_id, policy_version, tool, decision, matched_rule, reason_code)
-                values (%s, %s, %s, %s, %s, %s, %s)
-            """, (result["trace_id"], agent_id, version, tool, result["decision"],
-                  result["matched_rule"], result["reason_code"]))
+                (trace_id, agent_id, policy_version, tool, decision, matched_rule, reason_code, scanner_category)
+                values (%s, %s, %s, %s, %s, %s, %s, %s)
+            """, (result["trace_id"], agent_id, version, tool, decision, matched, code, category))
         return status, result
     except psycopg.Error:
         return 503, {"error": "Decision store unavailable"}
