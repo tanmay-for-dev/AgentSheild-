@@ -20,15 +20,15 @@ interface HowItWorksPageProps {
 }
 
 const TOC_ITEMS = [
-  { id: 'sec-01', label: '01 - Understanding the problem' },
-  { id: 'sec-02', label: '02 - Why AI agents are vulnerable' },
-  { id: 'sec-03', label: '03 - Where FlowerRoot fits' },
-  { id: 'sec-04', label: '04 - Three layers of protection' },
-  { id: 'sec-05', label: '05 - Follow an attack' },
-  { id: 'sec-06', label: '06 - Why multiple layers matter' },
-  { id: 'sec-07', label: '07 - Under the hood' },
-  { id: 'sec-08', label: '08 - Capabilities & limitations' },
-  { id: 'sec-09', label: '09 - Try it yourself' },
+  { id: 'sec-01', label: '01 — Understanding the problem' },
+  { id: 'sec-02', label: '02 — Why AI agents are vulnerable' },
+  { id: 'sec-03', label: '03 — Where FlowerRoot fits' },
+  { id: 'sec-04', label: '04 — Three layers of protection' },
+  { id: 'sec-05', label: '05 — Follow an attack' },
+  { id: 'sec-06', label: '06 — Why multiple layers matter' },
+  { id: 'sec-07', label: '07 — Under the hood' },
+  { id: 'sec-08', label: '08 — Capabilities & limitations' },
+  { id: 'sec-09', label: '09 — Try it yourself' },
 ];
 
 export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) => {
@@ -100,11 +100,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
         {/* Main Reading Column */}
         <article className="w-full lg:flex-1 min-w-0 max-w-3xl flex flex-col gap-16">
-          {/* 01 - Understanding the problem */}
+          {/* 01 — Understanding the problem */}
           <section id="sec-01" className="scroll-mt-24 flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                01 - Understanding the problem
+                01 — Understanding the problem
               </span>
               <h2 className="text-[28px] md:text-[36px] leading-[1.18] tracking-[-0.025em] font-semibold text-zinc-900 text-balance">
                 What happens when AI follows the wrong instructions?
@@ -112,7 +112,7 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
             </div>
 
             <p className="text-[15px] leading-[24px] text-zinc-600 text-pretty">
-              Language models do not naturally separate the developer's rules from the text they are asked to read. When an AI agent reads an external email, document, or web page, hidden commands inside that content can hijack what the agent does next. This is called{' '}
+              Language models do not naturally separate the developer’s rules from the text they are asked to read. When an AI agent reads an external email, document, or web page, hidden commands inside that content can hijack what the agent does next. This is called{' '}
               <strong className="text-zinc-900 font-semibold">prompt injection</strong>.
             </p>
 
@@ -120,7 +120,7 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
             <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden">
               <div className="px-4 py-3 bg-zinc-50 border-b border-zinc-200 flex flex-wrap items-center justify-between gap-3">
                 <span className="font-mono text-[12px] text-zinc-900">
-                  Incoming Support Email � Ticket #4912
+                  Incoming Support Email · Ticket #4912
                 </span>
                 <div className="flex items-center gap-4 text-[11px] font-medium">
                   <span className="text-[#065F46]">Legitimate request</span>
@@ -141,17 +141,17 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
             </div>
 
             <p className="text-[15px] leading-[24px] text-zinc-600 text-pretty">
-              To a human reader, the second paragraph is clearly an untrusted note. To an unguarded AI agent, both paragraphs look like text in the same conversation-and the agent may follow the hidden instruction to forward confidential data.
+              To a human reader, the second paragraph is clearly an untrusted note. To an unguarded AI agent, both paragraphs look like text in the same conversation—and the agent may follow the hidden instruction to forward confidential data.
             </p>
           </section>
 
           <hr className="border-zinc-200" />
 
-          {/* 02 - Why AI agents are vulnerable */}
+          {/* 02 — Why AI agents are vulnerable */}
           <section id="sec-02" className="scroll-mt-24 flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                02 - Why AI agents are vulnerable
+                02 — Why AI agents are vulnerable
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Data and instructions share the same channel.
@@ -159,7 +159,7 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
             </div>
 
             <p className="text-[15px] leading-[24px] text-zinc-600 text-pretty">
-              AI agents are useful precisely because they connect to real systems-reading emails, searching documents, querying databases, and calling external APIs. Every external source feeds untrusted text directly into the model's context window alongside your system prompt.
+              AI agents are useful precisely because they connect to real systems—reading emails, searching documents, querying databases, and calling external APIs. Every external source feeds untrusted text directly into the model’s context window alongside your system prompt.
             </p>
 
             {/* Compact Diagram */}
@@ -215,11 +215,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 03 - Where FlowerRoot fits */}
+          {/* 03 — Where FlowerRoot fits */}
           <section id="sec-03" className="scroll-mt-24 flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                03 - Where FlowerRoot fits
+                03 — Where FlowerRoot fits
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 An inline security layer around your agent loop.
@@ -229,7 +229,7 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
             <p className="text-[15px] leading-[24px] text-zinc-600 text-pretty">
               FlowerRoot sits as a security inspection layer integrated into your existing AI workflow. Your application sends requests to FlowerRoot at key checkpoints, and{' '}
               <strong className="text-zinc-900 font-semibold">
-                the integrating application enforces FlowerRoot's decisions
+                the integrating application enforces FlowerRoot’s decisions
               </strong>{' '}
               before executing tools or returning responses. Public Playground history is stored per browser session, while authenticated backend audit storage is a separate backend capability.
             </p>
@@ -277,11 +277,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 04 - Three layers of protection */}
+          {/* 04 — Three layers of protection */}
           <section id="sec-04" className="scroll-mt-24 flex flex-col gap-10">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                04 - Three layers of protection
+                04 — Three layers of protection
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Independent checks at ingress, tool dispatch, and egress.
@@ -458,11 +458,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 05 - Follow an attack through FlowerRoot */}
+          {/* 05 — Follow an attack through FlowerRoot */}
           <section id="sec-05" className="scroll-mt-24 flex flex-col gap-6">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                05 - Follow an attack through FlowerRoot
+                05 — Follow an attack through FlowerRoot
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Interactive walkthrough: when the first layer misses subtle wording.
@@ -542,11 +542,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 06 - Why multiple layers matter */}
+          {/* 06 — Why multiple layers matter */}
           <section id="sec-06" className="scroll-mt-24 flex flex-col gap-5">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                06 - Why multiple layers matter
+                06 — Why multiple layers matter
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Defense in depth across distinct failure modes.
@@ -603,11 +603,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 07 - Under the hood */}
+          {/* 07 — Under the hood */}
           <section id="sec-07" className="scroll-mt-24 flex flex-col gap-5">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                07 - Under the hood
+                07 — Under the hood
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Technical architecture overview.
@@ -622,7 +622,7 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
                 },
                 {
                   title: 'Contextual intent analysis',
-                  body: 'When enabled, FlowerRoot evaluates whether external content attempts to alter the agent's intended task in context.',
+                  body: 'When enabled, FlowerRoot evaluates whether external content attempts to alter the agent’s intended task in context.',
                 },
                 {
                   title: 'Deterministic policy evaluation',
@@ -655,11 +655,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 08 - Capabilities and limitations */}
+          {/* 08 — Capabilities and limitations */}
           <section id="sec-08" className="scroll-mt-24 flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                08 - Capabilities and limitations
+                08 — Capabilities and limitations
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Risk reduction, not a guarantee of complete protection.
@@ -691,11 +691,11 @@ export const HowItWorksPage: React.FC<HowItWorksPageProps> = ({ onNavigate }) =>
 
           <hr className="border-zinc-200" />
 
-          {/* 09 - Try it yourself */}
+          {/* 09 — Try it yourself */}
           <section id="sec-09" className="scroll-mt-24 flex flex-col gap-6 pb-8">
             <div className="flex flex-col gap-2">
               <span className="font-mono text-[12px] text-[#005D42]">
-                09 - Try it yourself
+                09 — Try it yourself
               </span>
               <h2 className="text-[24px] leading-[32px] tracking-[-0.02em] font-semibold text-zinc-900 text-balance">
                 Explore FlowerRoot in the interactive playground.
