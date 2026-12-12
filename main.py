@@ -9,9 +9,31 @@ from output_guard import EXAMPLE as OUTPUT_EXAMPLE
 from scanner import EXAMPLE as SCAN_EXAMPLE, SOURCES, LIMIT
 from engine import EXAMPLE
 from public_scan import router as public_scan_router
+from accounts import router as account_router
+from fastapi.middleware.cors import CORSMiddleware
+import os
 
 app = FastAPI(title="FlowerRoot", version="0.1.0")
 app.include_router(public_scan_router)
+app.include_router(account_router)
+class AccountCORSMiddleware(CORSMiddleware):
+    async def __call__(self, scope, receive, send):
+        if scope.get("path", "").startswith("/demo/"):
+            return await self.app(scope, receive, send)
+        return await super().__call__(scope, receive, send)
+
+
+app.add_middleware(AccountCORSMiddleware,
+    allow_origins=[x.strip() for x in os.getenv("FLOWERROOT_ALLOWED_ORIGINS", "https://flowerroot.ai.studio,http://localhost:3000").split(",") if x.strip()],
+    allow_methods=["GET", "POST", "DELETE"], allow_headers=["Authorization", "Content-Type"])
+
+
+@app.middleware("http")
+async def private_responses(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith(("/account", "/v1/")):
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.get("/health")
